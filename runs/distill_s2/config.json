@@ -1,0 +1,24 @@
+{
+  "variant": "residual",
+  "seed": 2,
+  "labels": 160000,
+  "rounds": 4,
+  "envs": 256,
+  "epochs": 12,
+  "last_epochs": 30,
+  "batch": 512,
+  "lr": 0.001,
+  "eps": 0.03,
+  "margin": 0.15,
+  "fly_margin": 0.1,
+  "agents": 4,
+  "size": 30,
+  "comm": [
+    0,
+    4,
+    8,
+    999
+  ],
+  "fail": 0.15,
+  "out": "runs/distill_s2"
+}

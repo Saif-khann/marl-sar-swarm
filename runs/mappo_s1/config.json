@@ -1,0 +1,32 @@
+{
+  "variant": "residual",
+  "seed": 1,
+  "steps": 3000000,
+  "envs": 128,
+  "horizon": 32,
+  "agents": 4,
+  "size": 30,
+  "comm": [
+    0,
+    4,
+    8,
+    999
+  ],
+  "fail": 0.15,
+  "max_steps": 400,
+  "lr": 0.0005,
+  "gamma": 0.997,
+  "lam": 0.95,
+  "clip": 0.2,
+  "ent": 0.002,
+  "time_cost": 0.1,
+  "credit": 0.0,
+  "objective": "expected",
+  "ema": 0.99,
+  "epochs": 4,
+  "minibatch": 4096,
+  "threads": 1,
+  "device": "cpu",
+  "resume": true,
+  "out": "runs/mappo_s1"
+}

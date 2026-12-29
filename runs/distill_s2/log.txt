@@ -1,0 +1,4 @@
+round 0: 38032 labels, 182s (fit 8s), loss 0.7667 held-out 0.8177, regret per move: student 1.491, planner 1.491
+round 1: 75979 labels, 350s (fit 14s), loss 0.7872 held-out 0.8041, regret per move: student 1.492, planner 1.474
+round 2: 113974 labels, 524s (fit 22s), loss 0.7934 held-out 0.7964, regret per move: student 1.508, planner 1.591
+round 3: 152048 labels, 754s (fit 78s), loss 0.7962 held-out 0.7864, regret per move: student 1.554, planner 1.598

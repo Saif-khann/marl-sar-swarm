@@ -1,0 +1,44 @@
+\paragraph{Learning helps, by a moderate amount, everywhere it was trained.} The learned policy is faster than the best
+planner in all four radio settings and with failures (Figure~\ref{fig:gain}), and each of the three seeds is faster on
+average in each of these conditions. The gain is largest when drones fail, where a fixed plan is least suitable.
+
+\paragraph{The baseline decides the story.} Without radio, the learned policy halves the mission length of the
+nearest-cell and Voronoi planners (106 against 214 steps). Against assigned sectors the gain is 8\%. A study that
+reported only the first comparison would be correct and misleading.
+
+\paragraph{Knowing when not to act matters.} Without the safety margin the same networks need 105.1 steps on
+average over the radio settings instead of 99.7 (Figure~\ref{fig:methods}). On $20\times20$ maps, which were not
+trained on, they become 45\% slower than the planner because some teams wander until the time limit; with the
+margin they are 6\% faster.
+
+\begin{figure}[h]\centering
+\includegraphics[width=.78\linewidth]{methods.png}
+\caption{Average over the four radio settings.}\label{fig:methods}
+\end{figure}
+
+\paragraph{Direct reinforcement learning was not enough here.} MAPPO improves on its starting point when drones fail
+(136 against 141 steps for the best planner) but is 11\% slower than sectors without radio. The version limited to a
+$3\times3$ view failed to learn: it completed 1 of 3000 evaluation missions, fewer than random legal flight.
+
+\paragraph{Transfer.} Without retraining, the gain holds with two or six drones and on $45\times45$ maps. With eight drones it
+shrinks to 3\%. On $20\times20$ maps the interval includes zero, because one of 1200 missions ran into the time limit.
+
+\section{Limitations}
+The world is a grid: no flight dynamics, positioning error, wind or battery, and radio is lossless within its range. Targets are
+uniform, which the teacher uses, and the teacher ignores missed detections. The policy is built on the sector planner and
+falls back on it, so it needs the map size and team size before take-off. The teacher improves on the planner by one step
+of rollout; repeating the step with the student as the new base is the natural next experiment. MAPPO received a modest tuning
+effort and less computation than the main method (about 9 minutes on one core per seed, against 13 to 22 minutes on two), so the
+comparison shows that it did not succeed at this scale, not that it cannot. A larger simulator with real dynamics is needed
+before any claim about real drones.
+
+\section{Relation to earlier work}
+Learning under limited communication has been studied for robot exploration with richer sensing and learned
+messages \cite{ir2,privileged}. Adding a learned correction to a controller is known as residual policy learning
+\cite{residual}, and rollout with a base policy is classical \cite{bertsekas}. The contribution here is modest: a careful comparison against
+strong planners, a teacher that isolates the effect of single moves, and evidence that a safety margin is what makes its
+student dependable.
+
+\paragraph{Origin.} The question grew out of my B.E. major project at MJCET, Osmania University (2025--26),
+with Mohammed Muzammil Ahmed and Mohammed Junaid Atif, guided by Prof.\ Uma N.\ Dulhare. The simulator, method
+and results in this report are new.

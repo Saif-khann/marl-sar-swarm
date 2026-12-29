@@ -1,0 +1,8 @@
+  0.41M      79s  mission  130.3  success 0.980  entropy 0.285
+  0.82M     149s  mission  130.0  success 0.985  entropy 0.231
+  1.23M     218s  mission  127.2  success 0.990  entropy 0.188
+  1.64M     289s  mission  128.5  success 0.985  entropy 0.172
+  2.05M     361s  mission  129.0  success 0.990  entropy 0.147
+  2.46M     437s  mission  124.7  success 0.990  entropy 0.141
+  2.87M     510s  mission  122.7  success 0.990  entropy 0.132
+  3.00M     533s  mission  124.2  success 0.980  entropy 0.129

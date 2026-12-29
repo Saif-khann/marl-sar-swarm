@@ -1,0 +1,99 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{mathptmx,graphicx,booktabs,microtype,xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage[font=small,labelfont=bf]{caption}
+\graphicspath{{../results/figures/}}
+\input{numbers.tex}
+\title{\vspace{-1.2cm}\Large\bfseries When Does Learning Help a Drone Swarm Search?\\[2pt]
+\large Counterfactual rollouts as a teacher for decentralised coordination}
+\author{Saifur Rehman Khan\\[1pt]\small Technical report, December 2026}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}\noindent
+A team of drones must find ten hidden targets in an unknown, cluttered area. Each drone sees only the
+cells around it, may lose radio contact, and may lose teammates without being told. Learned policies for
+this kind of task are often compared with weak baselines. I first build strong hand-written planners and
+find that a very simple one, in which every drone is assigned a sector before take-off, is hard to beat:
+multi-agent PPO that starts from it \ppoverdict. I then train a policy in a different way. A fast
+simulator replays the rest of the same mission once for each move a drone could make, and a network
+learns to predict the differences from the drone's own belief. The resulting policy needs no central
+computer and no search in flight. On \nmissions{} unseen missions per condition and three training seeds
+it is \gainlo\% to \gainhi\% faster than the best planner \gainscope.
+\end{abstract}
+
+\section{Problem}
+A mission takes place on a $30\times30$ grid, half of the maps with scattered rubble and half laid out as
+damaged rooms. Four drones start in one corner; ten targets are placed uniformly at random. Each drone moves
+one cell per step and scans the $3\times3$ block around itself, detecting a target in view with probability
+0.95 per look. The mission ends when the team has found every target. This is a decentralised partially
+observable decision problem: each drone acts on its own belief, which holds the cells it knows to be scanned,
+the walls it knows, and where and when it last heard each teammate. Beliefs are merged only between drones
+connected by radio of range $R$, directly or through other drones. I study $R\in\{0,4,8,\infty\}$. In a
+separate condition every drone has a 25\% chance of failing at a random moment. It then goes silent, and nobody
+is told.
+
+\section{Planners worth beating}
+All planners walk to the nearest cell they believe is unscanned and differ in which cells come first.
+\emph{Nearest cell} takes any. \emph{Voronoi} prefers cells nearer to the drone than to any teammate it has
+recently heard. \emph{Assigned sectors} prefers a wedge of equal area given to the drone before take-off, and
+helps elsewhere when its wedge is done. \emph{Sectors + Voronoi} chains the two. Ties are broken by the
+number of new cells a move scans, then by keeping direction. Sectors need no radio at all, and they turn out
+to be the strongest simple idea in most conditions (Table~\ref{tab:main}).
+
+\section{Method}
+\paragraph{Teacher.} Targets are uniform and unknown, so once a fraction $c$ of the map is scanned the
+probability that all $M$ are found is about $c^{M}$, and the expected mission length is
+$\sum_t (1-c_t^{M})$. This removes the luck of where the targets were hidden. For a drone in a given state, the
+teacher tries each legal move, lets everybody follow the sector planner afterwards, and records this expected
+remaining time. All moves are tried in the same mission, so map, radio and failures cancel out. This is
+one step of rollout policy improvement \cite{bertsekas}. The teacher sees the true state, so it cannot be flown.
+
+\paragraph{Student.} A small network ($\nparams$ parameters, shared by all drones) receives two egocentric maps
+of the drone's own belief, a fine one ($11\times11$ cells) and a coarse one ($55\times55$ cells), and the planner
+distances for each move. It regresses the teacher's savings. Because the student sees only the belief, it learns
+the average saving over everything the drone cannot know. After the first of four rounds the student itself
+flies while data are collected \cite{dagger}. The eight symmetries of the square turn each label into eight examples.
+Training uses \nlabels{} labels per seed.
+
+\paragraph{Safety margin.} Predicted savings contain noise, and always taking the largest one means following the
+luckiest error. The drone therefore leaves the planner's move only if the predicted saving exceeds 0.1 steps.
+
+\paragraph{Comparison.} MAPPO \cite{mappo} uses the same network, inputs, planner starting point and expected-time
+reward, with a centralised critic, for 3 million drone decisions. A second version sees only the $3\times3$ cells
+around the drone and gets no planner information, which is close to what the agent of my undergraduate thesis worked from.
+
+\section{Results}
+Every method flies the same missions. All settings were chosen on a separate set of tuning missions; the
+missions reported here were not used until every setting was fixed. Intervals are 95\% bootstrap intervals
+that resample missions and training seeds. The comparison is always with whichever planner did best in that
+condition, which is the choice least favourable to the learned policy.
+
+\begin{table}[h]\centering\small
+\caption{Mean steps until all ten targets are found (lower is better). The learned policy was trained only with
+four drones on $30\times30$ maps; the rows below the line are zero-shot.}\label{tab:main}
+\setlength{\tabcolsep}{4.5pt}
+\input{table.tex}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=.8\linewidth]{gain.png}
+\caption{Change in mission length against the best planner in each condition, paired by mission.}\label{fig:gain}
+\end{figure}
+
+\input{findings.tex}
+
+\begin{thebibliography}{9}\small
+\bibitem{bertsekas} D. Bertsekas. Multiagent rollout algorithms and reinforcement learning. arXiv:1910.00120, 2019.
+\bibitem{dagger} S. Ross, G. Gordon, D. Bagnell. A reduction of imitation learning and structured prediction to
+no-regret online learning. AISTATS, 2011. arXiv:1011.0686.
+\bibitem{mappo} C. Yu et al. The surprising effectiveness of PPO in cooperative multi-agent games. NeurIPS
+Datasets and Benchmarks, 2022. arXiv:2103.01955.
+\bibitem{ir2} D. M. S. Tan et al. IR2: Implicit rendezvous for robotic exploration teams under sparse
+intermittent connectivity. arXiv:2409.04730, 2024.
+\bibitem{residual} T. Silver, K. Allen, J. Tenenbaum, L. Kaelbling. Residual policy learning. arXiv:1812.06298, 2018.
+\bibitem{privileged} Y. Ma et al. Privileged reinforcement and communication learning for distributed,
+bandwidth-limited multi-robot exploration. arXiv:2407.20203, 2024.
+\end{thebibliography}
+\end{document}

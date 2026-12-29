@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+runs/**/progress.pt
+_old_first_version/
+thesis_version/

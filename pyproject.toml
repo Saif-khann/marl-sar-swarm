@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "marl-sar-swarm"
+version = "2.0.0"
+description = "Decentralised multi-drone search and rescue: learned coordination against strong planners"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26", "numba>=0.60", "torch>=2.2", "matplotlib>=3.8", "pillow>=10"]
+
+[tool.setuptools]
+packages = ["marl_sar"]
+
+[tool.pytest.ini_options]
+# puts the project folder on the path, so plain `pytest -q` works without installing anything
+pythonpath = ["."]
+testpaths = ["tests"]

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drone search replay</title>
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  body { background: #0e171d; color: #e8eee9; font: 15px/1.45 "Segoe UI", system-ui, sans-serif; overflow: hidden }
+  #view { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block }
+  .hud { position: fixed; top: 16px; background: rgba(14,23,29,.84); border: 1px solid #33454f; border-radius: 6px; padding: 10px 14px; min-width: 218px }
+  #hudL { left: 16px } #hudR { right: 16px }
+  .hud h2 { font-size: 15px; font-weight: 600; margin-bottom: 6px }
+  .hud dl { display: grid; grid-template-columns: repeat(3, auto); gap: 0 18px }
+  .hud dt { grid-row: 2; font-size: 12px; color: #a9b8bd } .hud dd { font-size: 21px; font-variant-numeric: tabular-nums }
+  .hud.done { border-color: #ff7a1a }
+  .bar { position: fixed; left: 16px; right: 16px; bottom: 14px; background: rgba(14,23,29,.88); border: 1px solid #33454f; border-radius: 6px; padding: 10px 14px }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap }
+  #scrub { flex: 1 1 160px; accent-color: #ff7a1a }
+  button, select { font: inherit; color: inherit; background: #1b2a33; border: 1px solid #46596a; border-radius: 4px; padding: 6px 12px; min-height: 36px }
+  button { min-width: 82px; cursor: pointer }
+  :focus-visible { outline: 2px solid #ff7a1a; outline-offset: 2px }
+  #about { margin-top: 8px; font-size: 13.5px; color: #c4d0d2; max-width: 105ch }
+  @media (max-width: 640px) {
+    .hud { top: 8px; padding: 6px 9px; min-width: 0; width: calc(50vw - 12px) } #hudL { left: 8px } #hudR { right: 8px }
+    .hud h2 { font-size: 13px } .hud dd { font-size: 16px } .hud dl { gap: 0 8px } .hud dt { font-size: 11px }
+    .bar { left: 8px; right: 8px; bottom: 8px } #about { font-size: 12.5px }
+  }
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="3D replay of two drone teams searching the same map"></canvas>
+<section class="hud" id="hudL"><h2 id="nameL"></h2><dl><dt>step</dt><dd id="stepL"></dd><dt>found</dt><dd id="foundL"></dd><dt>searched</dt><dd id="coverL"></dd></dl></section>
+<section class="hud" id="hudR"><h2 id="nameR"></h2><dl><dt>step</dt><dd id="stepR"></dd><dt>found</dt><dd id="foundR"></dd><dt>searched</dt><dd id="coverR"></dd></dl></section>
+<section class="bar">
+  <div class="row">
+    <button id="play">Pause</button>
+    <input id="scrub" type="range" min="0" step="0.1" value="0" aria-label="Mission time">
+    <select id="scene" aria-label="Mission"></select>
+    <select id="speed" aria-label="Speed"><option value="4">Slow</option><option value="8" selected>Normal</option><option value="20">Fast</option></select>
+  </div>
+  <p id="about"></p>
+</section>
+<script>window.REPLAYS = /*DATA*/[];</script>
+<script type="module">/*CODE*/</script>
+</body>
+</html>
